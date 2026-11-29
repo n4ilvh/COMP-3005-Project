@@ -53,7 +53,7 @@ public class MemberService {
 
     private void stats(BigDecimal weight, BigDecimal fat, BigDecimal pace) {
         range(weight, "weight", "999.99", 2, false);
-        range(fat, "body fat", "100", 1, true);
+        range(fat, "body fat", "100", 1, true); //range(fat, "body fat", "80", 1, true);
         range(pace, "pace", "99.99", 2, false);
     }
 
