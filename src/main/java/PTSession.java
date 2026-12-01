@@ -13,6 +13,8 @@ public class PTSession {
     public PTSession() {
     }
 
+    /* Setters */
+
     public void setSessionID(int sessionID) {
         this.sessionID = sessionID;
     }
@@ -35,5 +37,31 @@ public class PTSession {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    /* Getters */
+
+    public int getSessionID() {
+        return sessionID;
+    }
+
+    public int getRoomID() {
+        return roomID;
+    }
+
+    public int getMemberID() {
+        return memberID;
+    }
+
+    public Timestamp getStartAt() {
+        return startAt;
+    }
+
+    public Timestamp getEndAt() {
+        return endAt;
+    }
+
+    public String getStatus() {
+        return status;
     }
 }

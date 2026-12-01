@@ -6,6 +6,8 @@ public class FitnessGoal {
     public FitnessGoal() {
     }
 
+    /* Setters */
+
     public void setMemberID(int memberID) {
         this.memberID = memberID;
     }
@@ -28,6 +30,32 @@ public class FitnessGoal {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    /* Getters */
+
+    public int getMemberID() {
+        return memberID;
+    }
+
+    public float getTargetWeight() {
+        return targetWeight;
+    }
+
+    public float getTargetBFP() {
+        return targetBFP;
+    }
+
+    public float getTargetPace() {
+        return targetPace;
+    }
+
+    public String getOtherGoal() {
+        return otherGoal;
+    }
+
+    public String getStatus() {
+        return status;
     }
 
     /**

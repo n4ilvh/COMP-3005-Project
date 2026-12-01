@@ -3,6 +3,13 @@ import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * AdminDAO reads and writes to the database tables pertaining to admins' functions.
+ *
+ * @author Lauren Nicholas
+ * @version 2026-12-08
+ */
+
 public class AdminDAO {
 
     private PreparedStatement bind(Connection c, String sql, Object... args) throws SQLException {

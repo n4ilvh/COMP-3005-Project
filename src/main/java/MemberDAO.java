@@ -3,6 +3,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
 
+/**
+ * MemberDAO reads and writes to the database tables pertaining to members' functions.
+ *
+ * @author Nailah Abel
+ * @version 2026-12-08
+ */
+
 public class MemberDAO {
 
     // Registration and profile management

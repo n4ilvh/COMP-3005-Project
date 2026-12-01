@@ -9,6 +9,8 @@ public class HealthMetric {
     public HealthMetric() {
     }
 
+    /* Setters */
+
     public void setRecordedAt(Timestamp recordedAt) {
         this.recordedAt = recordedAt;
     }
@@ -35,6 +37,36 @@ public class HealthMetric {
 
     public void setMetricID(int metricID) {
         this.metricID = metricID;
+    }
+
+    /* Getters */
+
+    public int getMetricID() {
+        return metricID;
+    }
+
+    public int getMemberID() {
+        return memberID;
+    }
+
+    public float getWeight() {
+        return weight;
+    }
+
+    public float getBfp() {
+        return bfp;
+    }
+
+    public float getPace() {
+        return pace;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public Timestamp getRecordedAt() {
+        return recordedAt;
     }
 
     /**

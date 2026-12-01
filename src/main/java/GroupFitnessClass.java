@@ -13,6 +13,8 @@ public class GroupFitnessClass {
     public GroupFitnessClass() {
     }
 
+    /* Setters */
+
     public void setClassID(int classID) {
         this.classID = classID;
     }
@@ -39,5 +41,35 @@ public class GroupFitnessClass {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    /* Getters */
+
+    public int getClassID() {
+        return classID;
+    }
+
+    public int getRoomID() {
+        return roomID;
+    }
+
+    public int getCapacity() {
+        return capacity;
+    }
+
+    public Timestamp getStartAt() {
+        return startAt;
+    }
+
+    public Timestamp getEndAt() {
+        return endAt;
+    }
+
+    public String getClassName() {
+        return className;
+    }
+
+    public String getStatus() {
+        return status;
     }
 }

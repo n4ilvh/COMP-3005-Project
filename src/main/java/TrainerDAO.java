@@ -2,6 +2,13 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * TrainerDAO reads and writes to the database tables pertaining to trainers' functions.
+ *
+ * @author Shivaani Thyagarajah
+ * @version 2026-12-08
+ */
+
 public class TrainerDAO {
 
     /**
@@ -20,6 +27,7 @@ public class TrainerDAO {
              PreparedStatement s = c.prepareStatement(sql)) {
             s.setString(1, firstName);
             s.setString(2, lastName);
+
             //go through Member table to find any goals with the member's name
             try (ResultSet r = s.executeQuery()) {
                 //for the first (and only) match, add the PT session to the array
@@ -55,6 +63,7 @@ public class TrainerDAO {
              PreparedStatement s = c.prepareStatement(sql)) {
             s.setString(1, firstName);
             s.setString(2, lastName);
+
             //go through Member table to find any goals with the member's name
             try (ResultSet r = s.executeQuery()) {
                 //for the first (and only) match, add the PT session to the array
@@ -77,16 +86,17 @@ public class TrainerDAO {
 
     /**
      * Finds a specified trainer's assigned PT sessions and returns a list of each session and its values.
-     * @param id of trainer
+     * @param trainer_id
      * @return the PT sessions said trainer in a list, or null list if trainer does not exist.
      * @throws SQLException
      */
-    public List<PTSession> viewPTSessions(int id) throws SQLException {
+    public List<PTSession> viewPTSessions(int trainer_id) throws SQLException {
         List<PTSession> sessions = new ArrayList<>();
         String sql = "SELECT * FROM PT_Session WHERE trainer_id = ?";
         try (Connection c = Database.connect();
              PreparedStatement s = c.prepareStatement(sql)) {
-            s.setInt(1, id);
+            s.setInt(1, trainer_id);
+
             //go through Trainer table to find any sessions with the trainer's ID
             try (ResultSet r = s.executeQuery()) {
                 //for each match, add the PT session to the array
@@ -107,16 +117,17 @@ public class TrainerDAO {
 
     /**
      * Finds a specified trainer's assigned group fitness classes and returns a list of each class and its values.
-     * @param id of trainer
+     * @param trainer_id
      * @return the classes of said trainer in a list, or null list if trainer does not exist.
      * @throws SQLException
      */
-    public List<GroupFitnessClass> viewGroupClasses(int id) throws SQLException {
+    public List<GroupFitnessClass> viewGroupClasses(int trainer_id) throws SQLException {
         List<GroupFitnessClass> classes = new ArrayList<>();
         String sql = "SELECT * FROM Group_Fitness_Class WHERE trainer_id = ?";
         try (Connection c = Database.connect();
              PreparedStatement s = c.prepareStatement(sql)) {
-            s.setInt(1, id);
+            s.setInt(1, trainer_id);
+
             //go through Trainer table to find any classes with the trainer's ID
             try (ResultSet r = s.executeQuery()) {
                 //for each match, add the class to the array
@@ -134,6 +145,123 @@ public class TrainerDAO {
             }
         }
         return classes;
+    }
+
+    /**
+     * Registers a new group fitness class created by a trainer
+     * if it does not overlap with said trainer's other classes or PT sessions.
+     * @param trainer_id
+     * @return class ID number, or -1 if class is invalid
+     * @throws SQLException
+     */
+    public int setGroupClass(int trainer_id, GroupFitnessClass gfc) throws SQLException {
+        //if time is overlapping with another class/session, return invalid class ID
+        if (isOverlapping(trainer_id, gfc.getStartAt(), gfc.getEndAt())) {
+            return -1;
+        }
+
+        //try to insert new class into Group_Fitness_Class table
+        String sql = "INSERT INTO Group_Fitness_Class (class_name, trainer_id, room_id, start_at, end_at, status, class_capacity) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?) " +
+                "RETURNING class_id";
+        try (Connection c = Database.connect();
+             PreparedStatement s = c.prepareStatement(sql)) {
+                s.setString(1, gfc.getClassName());
+                s.setInt(2, trainer_id);
+                s.setInt(3, gfc.getRoomID());
+                s.setTimestamp(4, gfc.getStartAt());
+                s.setTimestamp(5, gfc.getEndAt());
+                s.setString(6, gfc.getStatus());
+                s.setInt(7, gfc.getCapacity());
+            //if insertion worked, return class ID
+            try (ResultSet r = s.executeQuery()) {
+                if (r.next()) {
+                    return r.getInt(1);
+                }
+            }
+        }
+        throw new SQLException("Registration failed.");
+    }
+
+    /**
+     * Registers a new PT session created by a trainer
+     * if it does not overlap with said trainer's other classes or PT sessions.
+     * @param trainer_id
+     * @return session ID number, or -1 if class is invalid
+     * @throws SQLException
+     */
+    public int setPTSession(int trainer_id, PTSession pts) throws SQLException {
+        //if time is overlapping with another class/session, return invalid class ID
+        if (isOverlapping(trainer_id, pts.getStartAt(), pts.getEndAt())) {
+            return -1;
+        }
+
+        //try to insert new session into PT_Session table
+        String sql = "INSERT INTO PT_Session (room_id, trainer_id, member_id, start_at, end_at, status) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?) " +
+                "RETURNING class_id";
+        try (Connection c = Database.connect();
+             PreparedStatement s = c.prepareStatement(sql)) {
+            s.setInt(1, pts.getRoomID());
+            s.setInt(2, trainer_id);
+            s.setInt(3, pts.getMemberID());
+            s.setTimestamp(4, pts.getStartAt());
+            s.setTimestamp(5, pts.getEndAt());
+            s.setString(6, pts.getStatus());
+            //if insertion worked, return session ID
+            try (ResultSet r = s.executeQuery()) {
+                if (r.next()) {
+                    return r.getInt(1);
+                }
+            }
+        }
+        //if insertion did not work, throw exception
+        throw new SQLException("Registration failed.");
+    }
+
+    /**
+     * Checks if the time period of a trainer's new class/session overlaps with any of said trainer's
+     * other classes or sessions. Includes equal starting or ending timestamps as overlapping.
+     * @param trainer_id
+     * @param newStartAt - start time of class/session
+     * @param newEndAt - end time of class/session
+     * @return true if time is overlapping, false if not
+     * @throws SQLException
+     */
+    private boolean isOverlapping(int trainer_id, Timestamp newStartAt, Timestamp newEndAt) throws SQLException {
+        List<GroupFitnessClass> classes = viewGroupClasses(trainer_id);
+        List<PTSession> sessions = viewPTSessions(trainer_id);
+        Timestamp currStartAt, currEndAt;
+
+        //if trainer already has at least one class or at least one PT session
+        if (!(classes.isEmpty() && sessions.isEmpty())) {
+            //check each class to make sure there are no time overlaps nor equal ends with the new class
+            for (GroupFitnessClass c : classes) {
+                currStartAt = c.getStartAt();
+                currEndAt = c.getEndAt();
+                //if overlap without equal ends occurs, return true
+                if (newStartAt.after(currEndAt) && newEndAt.before(currStartAt)) {
+                    return true;
+                //if equal end occurs, return true
+                } else if (newStartAt.equals(currStartAt) || newStartAt.equals(currEndAt) || newEndAt.equals(currStartAt) || newEndAt.equals(currEndAt)) {
+                    return true;
+                }
+            }
+            //check each session for overlaps too
+            for (PTSession s : sessions) {
+                currStartAt = s.getStartAt();
+                currEndAt = s.getEndAt();
+                //if overlap without equal ends occurs, return true
+                if (newStartAt.after(currEndAt) && newEndAt.before(currStartAt)) {
+                    return true;
+                //if equal end occurs, return true
+                } else if (newStartAt.equals(currStartAt) || newStartAt.equals(currEndAt) || newEndAt.equals(currStartAt) || newEndAt.equals(currEndAt)) {
+                    return true;
+                }
+            }
+        }
+        //if no overlaps, return false
+        return false;
     }
 
 }
