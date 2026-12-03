@@ -1,0 +1,134 @@
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.math.BigDecimal;
+
+public class MemberService {
+    private final MemberDAO dao = new MemberDAO();
+
+    private String optional(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
+    }
+
+    // Profile operations
+    public int register(String first, String last, LocalDate dob, String gender, String email, String phone) throws SQLException {
+        return dao.registerMember(Validation.required(first, "First Name", 255), Validation.required(last, "Last Name", 255), Validation.birthday(dob), Validation.gender(gender), Validation.email(email), Validation.phone(phone));
+    }
+
+    public void updateProfile(int id, String first, String last, LocalDate dob, String gender, String email, String phone) throws SQLException {
+        dao.updateProfile(id, Validation.required(first, "First Name", 255), Validation.required(last, "Last Name", 255), Validation.birthday(dob), Validation.gender(gender), Validation.email(email), Validation.phone(phone));
+    }
+
+    public boolean memberExists(int id) throws SQLException {
+        return dao.memberExists(id);
+    }
+
+    public void viewProfile(int id) throws SQLException {
+        dao.viewProfile(id);
+    }
+
+    private void range(BigDecimal v, String label, String max, int scale, boolean zeroAllowed) {
+        if (v == null) {
+            return;
+        }
+        if (v.signum() < 0 || (!zeroAllowed && v.signum() == 0) || v.compareTo(new BigDecimal(max)) > 0 || v.stripTrailingZeros().scale() > scale) {
+            throw new IllegalArgumentException("Invalid " + label + " (maximum " + max + ", up to " + scale + " decimal places).");
+        }
+    }
+
+    private void stats(BigDecimal weight, BigDecimal fat, BigDecimal pace) {
+        range(weight, "weight", "999.99", 2, false);
+        range(fat, "body fat", "100", 1, true);
+        range(pace, "pace", "99.99", 2, false);
+    }
+
+    // Goal validation and persistence
+    public void saveFitnessGoal(int id, BigDecimal weight, BigDecimal fat, BigDecimal pace, String other, String status) throws SQLException {
+        stats(weight, fat, pace);
+        other = optional(other);
+        if (weight == null && fat == null && pace == null && other == null) {
+            throw new IllegalArgumentException("Enter at least one goal.");
+        }
+        if (!"in progress".equals(status) && !"complete".equals(status)) {
+            throw new IllegalArgumentException("Invalid status.");
+        }
+        dao.saveFitnessGoal(id, weight, fat, pace, other, status);
+    }
+
+    public void viewFitnessGoal(int id) throws SQLException {
+        dao.viewFitnessGoal(id);
+    }
+
+    public void completeGoal(int id) throws SQLException {
+        dao.completeGoal(id);
+    }
+
+    // Health metric validation
+    public void recordHealthMetric(int id, BigDecimal weight, BigDecimal fat, BigDecimal pace, Integer heart, String notes) throws SQLException {
+        stats(weight, fat, pace);
+        notes = optional(notes);
+        if (heart != null && heart <= 0) {
+            throw new IllegalArgumentException("Heart rate must be positive.");
+        }
+        if (weight == null && fat == null && pace == null && heart == null && notes == null) {
+            throw new IllegalArgumentException("Enter at least one metric or note.");
+        }
+        dao.recordHealthMetric(id, weight, fat, pace, heart, notes);
+    }
+
+    public void viewHealthHistory(int id) throws SQLException {
+        dao.viewHealthHistory(id);
+    }
+
+    public void viewDashboard(int id) throws SQLException {
+        if (!dao.memberExists(id)) {
+            throw new IllegalArgumentException("Member not found.");
+        }
+        dao.viewDashboard(id);
+    }
+
+    public void listAvailability() throws SQLException {
+        dao.listAvailability();
+    }
+
+    public void listSessions(int id) throws SQLException {
+        dao.listSessions(id);
+    }
+
+    private void slot(int trainer, int room, LocalDateTime start, LocalDateTime end) {
+        if (trainer <= 0 || room <= 0) throw new IllegalArgumentException("IDs must be positive.");
+        Validation.timeRange(start, end);
+    }
+
+    // Personal training operations
+    public void bookSession(int id, int trainer, int room, LocalDateTime start, LocalDateTime end) throws SQLException {
+        slot(trainer, room, start, end);
+        dao.bookSession(id, trainer, room, start, end);
+    }
+
+    public void rescheduleSession(int id, int session, int trainer, int room, LocalDateTime start, LocalDateTime end) throws SQLException {
+        slot(trainer, room, start, end);
+        dao.rescheduleSession(id, session, trainer, room, start, end);
+    }
+
+    public void cancelSession(int id, int session) throws SQLException {
+        dao.cancelSession(id, session);
+    }
+
+    // Group class operations
+    public void listClasses() throws SQLException {
+        dao.listClasses();
+    }
+
+    public void listRegistrations(int id) throws SQLException {
+        dao.listRegistrations(id);
+    }
+
+    public void registerClass(int id, int classId) throws SQLException {
+        dao.registerClass(id, classId);
+    }
+
+    public void withdrawClass(int id, int classId) throws SQLException {
+        dao.withdrawClass(id, classId);
+    }
+}
