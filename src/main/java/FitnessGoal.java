@@ -32,32 +32,6 @@ public class FitnessGoal {
         this.status = status;
     }
 
-    /* Getters */
-
-    public int getMemberID() {
-        return memberID;
-    }
-
-    public float getTargetWeight() {
-        return targetWeight;
-    }
-
-    public float getTargetBFP() {
-        return targetBFP;
-    }
-
-    public float getTargetPace() {
-        return targetPace;
-    }
-
-    public String getOtherGoal() {
-        return otherGoal;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
     /**
      * Creates a String representation of the fitness goal's information.
      * @return fitness goal
@@ -65,6 +39,7 @@ public class FitnessGoal {
     @Override
     public String toString() {
         return "Current Fitness Goal:\n" +
+                "   Member ID: " + memberID + "\n" +
                 "   Weight (kg): " + targetWeight + "\n" +
                 "   Body fat percentage: " + targetBFP + "\n" +
                 "   Pace (min/km): " + targetPace + "\n" +

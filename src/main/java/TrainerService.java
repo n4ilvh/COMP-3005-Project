@@ -89,6 +89,45 @@ public class TrainerService {
     }
 
     /**
+     * Creates a String representation of a members' current goal and last metric.
+     * @param firstName of member
+     * @param lastName of member
+     * @return string representation
+     */
+    public String memberLookup (String firstName, String lastName) {
+        FitnessGoal goal;
+        HealthMetric metric;
+        String totalOutput = "";
+
+        try {
+            goal = dao.viewFitnessGoal(firstName, lastName);
+        } catch (SQLException e) {
+            return "ErrorAn exception was thrown while selecting " + firstName + " " + lastName + "'s fitness goal.";
+        }
+
+        try {
+            metric = dao.viewLatestHealthMetric(firstName, lastName);
+        } catch (SQLException e) {
+            return "ErrorAn exception was thrown while selecting " + firstName + " " + lastName + "'s latest health metric.";
+        }
+
+        //if member has no goal nor metric
+        if (goal == null && metric == null) {
+            return firstName + " " + lastName + " does not have a fitness goal nor health metric.";
+
+            //if there is a goal and/or metric, add each string representation to each other
+        } else {
+            if (goal != null) {
+                totalOutput += goal.toString();
+            }
+            if (metric != null) {
+                totalOutput += metric.toString();
+            }
+        }
+        return totalOutput;
+    }
+
+    /**
      * Checks if trainer ID is valid before allowing them to access trainer account.
      * @param id of trainer
      * @return 1 if trainer is registered, -1 if trainer is invalid, -2 if ID is not a positive integer, -3 if failure to check in DBMS

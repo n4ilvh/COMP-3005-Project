@@ -39,36 +39,6 @@ public class HealthMetric {
         this.metricID = metricID;
     }
 
-    /* Getters */
-
-    public int getMetricID() {
-        return metricID;
-    }
-
-    public int getMemberID() {
-        return memberID;
-    }
-
-    public float getWeight() {
-        return weight;
-    }
-
-    public float getBfp() {
-        return bfp;
-    }
-
-    public float getPace() {
-        return pace;
-    }
-
-    public String getNotes() {
-        return notes;
-    }
-
-    public Timestamp getRecordedAt() {
-        return recordedAt;
-    }
-
     /**
      * Creates a String representation of the health metric's information.
      * @return health metric
@@ -76,6 +46,8 @@ public class HealthMetric {
     @Override
     public String toString() {
         return "Last Health Metric:\n" +
+                "   Metric ID: " + metricID + "\n" +
+                "   Member ID: " + memberID + "\n" +
                 "   Weight (kg): " + weight + "\n" +
                 "   Body fat percentage: " + bfp + "\n" +
                 "   Pace (min/km): " + pace + "\n" +

@@ -19,7 +19,7 @@ public class TrainerMenu {
         //if input is invalid, repeat prompt until it is valid
         do {
 
-            tempID = input("Enter your trainer ID (a positive integer above 0), or go back by typing '0': ");
+            tempID = input("To access the Trainer Menu, enter your Trainer ID (a positive integer above 0), or go back by typing '0': ");
 
             //exit if user enters command
             if (tempID.equals("0")) {
@@ -52,7 +52,7 @@ public class TrainerMenu {
                 switch (input("Enter a number from the menu (0 to 3): ")) {
                     case "1" -> setAvailability();
                     case "2" -> scheduleView();
-                    //insert case 3
+                    case "3" -> memberLookup();
                     case "0" -> {
                         exitMessage();
                         return; }
@@ -99,9 +99,11 @@ public class TrainerMenu {
         System.out.println("Your new availability period has been set. Its availability ID is " + availabilityID + ".");
     }
 
+    /**
+     * Outputs schedule of PT sessions and group fitness classes of the trainer, or explains why it can't be done.
+     */
     public void scheduleView() {
-        String view;
-        String chooseExit;
+        String view, chooseExit;
         //try to output schedule of user
         //if exception occurs, repeat prompt until it is valid or user exits
         do {
@@ -115,6 +117,37 @@ public class TrainerMenu {
                 return;
             }
         } while (view.contains("Error"));
+    }
+
+    /**
+     * Outputs the latest health metric and fitness goal of a specified member, or explains why it can't be done.
+     */
+    public void memberLookup() {
+        String firstName, lastName, lookup, chooseExit;
+        //try to output schedule of user
+        //if exception occurs, repeat prompt until it is valid or user exits
+        do {
+
+            System.out.println("Enter the member's name. Go back by typing '0': ");
+            firstName = input("First name: ");
+            lastName = input("Last name: ");
+
+            //exit if user enters command
+            if (firstName.equals("0") || lastName.equals("0")) {
+                return;
+            }
+
+            lookup = service.memberLookup(firstName, lastName);
+            //output full schedule, no schedule, or error message depending on TrainerService decision
+            System.out.println(lookup.replace("Error", ""));
+
+            chooseExit = input("Go back by typing '0', or try again by typing anything else: ");
+            //exit if user enters command
+            if (chooseExit.equals("0")) {
+                return;
+            }
+
+        } while (lookup.contains("Error"));
     }
 
     /**
