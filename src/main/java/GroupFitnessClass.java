@@ -43,33 +43,19 @@ public class GroupFitnessClass {
         this.status = status;
     }
 
-    /* Getters */
-
-    public int getClassID() {
-        return classID;
-    }
-
-    public int getRoomID() {
-        return roomID;
-    }
-
-    public int getCapacity() {
-        return capacity;
-    }
-
-    public Timestamp getStartAt() {
-        return startAt;
-    }
-
-    public Timestamp getEndAt() {
-        return endAt;
-    }
-
-    public String getClassName() {
-        return className;
-    }
-
-    public String getStatus() {
-        return status;
+    /**
+     * Creates a String representation of the class's information.
+     * @return group fitness class String
+     */
+    @Override
+    public String toString() {
+        return "----------------" +
+                "Group Fitness Class ID: " + classID + "\n" +
+                "   Class name: " + className + "\n" +
+                "   Room ID: " + roomID + "\n" +
+                "   Start time: " + startAt.toString() + "\n" +
+                "   End time: " + endAt.toString() + "\n" +
+                "   Status: " + status + "\n" +
+                "   Class capacity: " + capacity + "\n";
     }
 }

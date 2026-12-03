@@ -39,29 +39,18 @@ public class PTSession {
         this.status = status;
     }
 
-    /* Getters */
-
-    public int getSessionID() {
-        return sessionID;
-    }
-
-    public int getRoomID() {
-        return roomID;
-    }
-
-    public int getMemberID() {
-        return memberID;
-    }
-
-    public Timestamp getStartAt() {
-        return startAt;
-    }
-
-    public Timestamp getEndAt() {
-        return endAt;
-    }
-
-    public String getStatus() {
-        return status;
+    /**
+     * Creates a String representation of the session's information.
+     * @return PT session String
+     */
+    @Override
+    public String toString() {
+        return "----------------" +
+                "PT Session ID: " + sessionID + "\n" +
+                "   Room ID: " + roomID + "\n" +
+                "   Member ID: " + memberID + "\n" +
+                "   Start time: " + startAt.toString() + "\n" +
+                "   End time: " + endAt.toString() + "\n" +
+                "   Status: " + status + "\n";
     }
 }
