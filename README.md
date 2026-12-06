@@ -53,7 +53,7 @@ Replace the placeholder with the group's repository URL.
 In a separate terminal on either OS:
 
 ```bash
-ssh -N -o ExitOnForwardFailure=yes -L 5433:localhost:5432 YOUR_USERNAME@134.117.135.225
+ssh -N -o ExitOnForwardFailure=yes -L 5433:localhost:5432 student@134.117.135.225
 ```
 
 Replace `YOUR_USERNAME` with your authorized VM username. Authenticate when prompted. A blank terminal is normal; keep it open while using the application.
