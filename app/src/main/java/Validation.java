@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
-/** Input validation shared by the three terminal interfaces. */
+/** Input validation shared by all three menus */
 public final class Validation {
     private Validation() {}
 
@@ -85,7 +85,7 @@ public final class Validation {
     public static void timeRange(LocalDateTime start, LocalDateTime end) {
         if (start == null || end == null || !end.isAfter(start))
             throw new IllegalArgumentException("End time must be after start time.");
-        // Future checks for scheduling use the PostgreSQL clock in the DAO.
+        // Future checks for scheduling use the PostgreSQL clock in the DAO
     }
 
     public static String paymentMethod(String value) {
