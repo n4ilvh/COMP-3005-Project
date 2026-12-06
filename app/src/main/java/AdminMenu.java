@@ -4,6 +4,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Scanner;
 
+/**
+ * @author Lauren Nicholas
+ * @version 2026-12-08
+ */
+
 public class AdminMenu {
     private final Scanner scanner;
     private final AdminService service = new AdminService();

@@ -3,6 +3,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
 
+/**
+ * @author Nailah Abel
+ * @version 2026-12-08
+ */
+
 public class MemberService {
     private final MemberDAO dao = new MemberDAO();
 

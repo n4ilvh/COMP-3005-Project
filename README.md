@@ -60,7 +60,7 @@ Replace `YOUR_USERNAME` with your authorized VM username. Authenticate when prom
 
 ## 3. Configure environment variables
 
-In a second terminal, navigate to the project root (beside `pom.xml`). Create `.env` manually or copy the template if present.
+In a second terminal, run `cd app` from the project root. Create `.env` beside `pom.xml` or copy the template.
 
 Windows:
 
@@ -90,7 +90,7 @@ The shared database should already be initialized. For a new empty database only
 
 ## 5. Compile
 
-On either OS, from the project root:
+On either OS, from `app/`:
 
 ```bash
 mvn clean compile
@@ -102,7 +102,7 @@ Maven downloads the PostgreSQL JDBC and dotenv-java dependencies. Expect `[INFO]
 
 ### Windows 
 
-Test the main entry point:
+Launch the combined application from `app/`:
 
 ```powershell
 mvn compile exec:java "-Dexec.mainClass=Main"
@@ -118,7 +118,7 @@ Keep the quotes around the entire `-Dexec.mainClass=...` argument to avoid Power
 
 ### macOS
 
-Test the main entry point:
+Launch the combined application from `app/`:
 
 ```bash
 mvn compile exec:java -Dexec.mainClass=Main
@@ -130,7 +130,7 @@ Run the member module independently:
 mvn compile exec:java -Dexec.mainClass=MemberMain
 ```
 
-The original `Main` tests the database connection and prints `Connected to PostgreSQL!`. Once the group integrates its menus, use `Main` for the combined application. Until then, use `MemberMain` for member functionality.
+`Main` checks the database connection and opens the combined menu. Choose Member, Trainer, or Admin.
 
 In the member menu, select an existing member ID or register a new member. Choose option 8 for the dashboard, 9 for PT scheduling, or 10 for group classes. Account selection by ID is for demonstration, not secure authentication.
 
@@ -138,24 +138,17 @@ In the member menu, select an existing member ID or register a new member. Choos
 
 ```text
 COMP-3005-Project/
-├── src/main/java/
-│   ├── Main.java
-│   ├── Database.java
-│   ├── MemberMain.java
-│   ├── MemberDAO.java
-│   ├── MemberService.java
-│   └── MemberMenu.java
+├── app/
+│   ├── src/main/java/
+│   ├── .env.example
+│   └── pom.xml
+├── docs/
 ├── sql/
 │   ├── DDL.sql
 │   └── DML.sql
-├── .env                 # Local only
-├── .env.example
 ├── .gitignore
-├── pom.xml
 └── README.md
 ```
-
-Trainer and admin files are maintained by their respective owners; their actual filenames and entry points must be confirmed before integration.
 
 ## Troubleshooting
 
@@ -169,7 +162,7 @@ Trainer and admin files are maintained by their respective owners; their actual 
 | `Database does not exist` | Check the database name in `.env`. |
 | `ClassNotFoundException` | Compile again and check the entry point and Java file locations. |
 | `Address already in use` | Close the existing tunnel or change the local port in both SSH and `.env`. |
-| `DotenvException` | Ensure `.env` exists in the project root. |
+| `DotenvException` | Ensure `.env` exists in `app/` and launch Maven from there. |
 | `No suitable driver` | Check the JDBC URL and Maven dependencies. |
 | `relation does not exist` / `column does not exist` | Verify that `.env` points to the normalized database. |
 
@@ -211,7 +204,7 @@ Add the accessible final demonstration video link here before submission.
 | Trainer | Set availability, schedule view, authorized member lookup |
 | Admin | Room booking, equipment maintenance, class management, billing and payment |
 
-The member module is implemented; trainer/admin implementation status is not verified. The team needs at least 12 distinct SQL-backed operations overall, including at least 4 member, 2 trainer and 2 admin operations. Demonstrate both success and failure for each implemented operation.
+All three role menus are available through `Main`. Demonstrate both success and failure for each implemented operation.
 
 ### Shared code and database conventions
 
@@ -223,10 +216,6 @@ The member module is implemented; trainer/admin implementation status is not ver
 - PT assumes exclusive room use and capacity for two people. Group class capacity counts registered members; agree whether staff count toward physical capacity.
 - Trainers must restrict member lookup to assigned clients. Attendance updates belong to an authorized trainer/admin workflow. Payments are simulated.
 
-### Integrating the CLI
-
-Keep one Scanner for the entire application. In the combined Main menu, the member branch can call `new MemberMenu(scanner).start();`. Agree on equivalent trainer/admin entry points with their owners, then wire them into Main. Do not close the shared Scanner inside a role menu. The supplied Main currently only tests the connection; no trainer/admin entry points are assumed. Run the combined Main command above once integration is complete.
-
 ### Git workflow
 
 Work on separate feature branches, pull shared changes before integrating, and open a pull request for review. For example, from an up-to-date main branch:
@@ -234,7 +223,7 @@ Work on separate feature branches, pull shared changes before integrating, and o
 ```bash
 git switch -c feature/member
 # edit and test files
-git add src/main/java/MemberDAO.java src/main/java/MemberService.java src/main/java/MemberMenu.java src/main/java/MemberMain.java README.md
+git add app/src/main/java/MemberDAO.java app/src/main/java/MemberService.java app/src/main/java/MemberMenu.java app/src/main/java/MemberMain.java README.md
 git commit -m "Complete member operations"
 git push -u origin feature/member
 ```
@@ -262,7 +251,7 @@ Use menu 9 for PT and menu 10 for classes. Verify database rows after each opera
 
 - Confirm all three roles are integrated and at least 12 distinct operations work.
 - Include `sql/DDL.sql`, `sql/DML.sql`, application source and `docs/ERD.pdf` (ER diagram, relational mapping and normalization to at least 3NF).
-- The specification requests an `/app` source folder; agree on final packaging of the current Maven layout and verify the submitted run instructions.
+- Verify the submitted run instructions from `app/`.
 - Verify sample data for every table, view, trigger and index.
 - Record a demo showing each operation, success/failure cases and SQL logic; all members should contribute.
 - Replace the demo link placeholder above and verify it is accessible without sign-in.

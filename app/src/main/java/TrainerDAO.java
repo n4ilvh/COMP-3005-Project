@@ -11,14 +11,21 @@ import java.util.List;
 
 public class TrainerDAO {
 
-    // A client is assigned via a non-cancelled PT session or class registration.
+    // A member is assigned through a non-cancelled PT session or a registration in a non-cancelled class.
     private static final String CLIENT = """
         (EXISTS (SELECT 1 FROM PT_Session p WHERE p.member_id=m.member_id
             AND p.trainer_id=? AND p.status<>'cancelled')
          OR EXISTS (SELECT 1 FROM Class_Registration cr JOIN Group_Fitness_Class g USING(class_id)
             WHERE cr.member_id=m.member_id AND g.trainer_id=? AND g.status<>'cancelled'))
         """;
-
+    /**
+     * Finds assigned members by first and last name (case-insensitive).
+     * @param trainerId ID of the trainer
+     * @param first first name of the member
+     * @param last last name of the member
+     * @return the matching member IDs, or an empty list if there are no matches
+     * @throws SQLException
+     */
     public List<Integer> findAssignedMembers(int trainerId, String first, String last) throws SQLException {
         List<Integer> ids = new ArrayList<>();
         String sql = "SELECT m.member_id FROM Member m WHERE lower(m.first_name)=lower(?) AND lower(m.last_name)=lower(?) AND " + CLIENT + " ORDER BY m.member_id";
@@ -29,6 +36,14 @@ public class TrainerDAO {
         return ids;
     }
 
+    /**
+     * Finds a specified member's current fitness goal and latest health metric
+     * and returns their values for display.
+     * @param trainerId ID of the trainer
+     * @param memberId ID of the member
+     * @return the member details, or a message if the member is not assigned to the trainer
+     * @throws SQLException
+     */
     public String memberDetails(int trainerId, int memberId) throws SQLException {
         String sql = """
             SELECT m.member_id,m.first_name,m.last_name,
@@ -59,7 +74,7 @@ public class TrainerDAO {
     /**
      * Finds a specified trainer's assigned PT sessions and returns a list of each session and its values.
      * @param trainer_id
-     * @return the PT sessions said trainer in a list, or null list if trainer does not exist.
+     * @return the PT sessions in order of start time, or an empty list if there are none
      * @throws SQLException
      */
     public List<PTSession> viewPTSessions(int trainer_id) throws SQLException {
@@ -69,9 +84,9 @@ public class TrainerDAO {
              PreparedStatement s = c.prepareStatement(sql)) {
             s.setInt(1, trainer_id);
 
-            //go through Trainer table to find any sessions with the trainer's ID
+            //find any PT sessions with the trainer's ID
             try (ResultSet r = s.executeQuery()) {
-                //for each match, add the PT session to the array
+                //for each match, add the PT session to the list
                 while (r.next()) {
                     PTSession pts = new PTSession();
                     pts.setSessionID(r.getInt("session_id"));
@@ -90,7 +105,7 @@ public class TrainerDAO {
     /**
      * Finds a specified trainer's assigned group fitness classes and returns a list of each class and its values.
      * @param trainer_id
-     * @return the classes of said trainer in a list, or null list if trainer does not exist.
+     * @return the classes in order of start time, or an empty list if there are none
      * @throws SQLException
      */
     public List<GroupFitnessClass> viewGroupClasses(int trainer_id) throws SQLException {
@@ -100,9 +115,9 @@ public class TrainerDAO {
              PreparedStatement s = c.prepareStatement(sql)) {
             s.setInt(1, trainer_id);
 
-            //go through Trainer table to find any classes with the trainer's ID
+            //find any group fitness classes with the trainer's ID
             try (ResultSet r = s.executeQuery()) {
-                //for each match, add the class to the array
+                //for each match, add the class to the list
                 while (r.next()) {
                     GroupFitnessClass gfc = new GroupFitnessClass();
                     gfc.setClassID(r.getInt("class_id"));
@@ -119,11 +134,20 @@ public class TrainerDAO {
         return classes;
     }
 
-    /** Add a future, non-overlapping availability interval using the shared scheduling lock. */
+    /**
+     * Sets availability of a trainer if the start is in the future,
+     * the end is after the start, and the time does not overlap with existing availability.
+     * @param trainerId ID of the trainer
+     * @param start start time of the availability period
+     * @param end end time of the availability period
+     * @return the new availability ID
+     * @throws SQLException if the time is invalid, overlaps, or cannot be saved
+     */
     public int setAvailability(int trainerId, java.time.LocalDateTime start, java.time.LocalDateTime end) throws SQLException {
         try (Connection c=Database.connect()) {
             c.setAutoCommit(false);
             try {
+                //lock the scheduling tables until the availability is saved or the transaction is rolled back
                 try (Statement st=c.createStatement()) {
                     st.execute("LOCK TABLE Trainer_Availability, Room, Group_Fitness_Class, PT_Session, Class_Registration IN SHARE ROW EXCLUSIVE MODE");
                 }
@@ -131,6 +155,7 @@ public class TrainerDAO {
                     s.setObject(1,start); s.setObject(2,end); s.setObject(3,start);
                     try (ResultSet r=s.executeQuery()) { r.next(); if (!r.getBoolean(1)) throw new SQLException("Choose a future start and an end after the start."); }
                 }
+                //check if the time overlaps with an existing availability period
                 try (PreparedStatement s=c.prepareStatement("SELECT 1 FROM Trainer_Availability WHERE trainer_id=? AND start_at<? AND end_at>?")) {
                     s.setInt(1,trainerId); s.setObject(2,end); s.setObject(3,start);
                     try (ResultSet r=s.executeQuery()) { if (r.next()) throw new SQLException("Availability overlaps an existing availability period."); }
@@ -145,6 +170,9 @@ public class TrainerDAO {
         }
     }
 
+    /**
+     * Outputs the trainer's availability periods in order of start time.
+     */
     public void listAvailability(int trainerId) throws SQLException {
         try (Connection c=Database.connect(); PreparedStatement s=c.prepareStatement("SELECT availability_id,start_at,end_at FROM Trainer_Availability WHERE trainer_id=? ORDER BY start_at")) {
             s.setInt(1,trainerId);

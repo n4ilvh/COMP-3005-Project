@@ -4,6 +4,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+/**
+ * @author Lauren Nicholas
+ * @version 2026-12-08
+ */
+
 public class AdminService {
     private final AdminDAO dao = new AdminDAO();
 

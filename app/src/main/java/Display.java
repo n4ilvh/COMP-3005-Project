@@ -1,7 +1,7 @@
 import java.sql.SQLException;
 import java.util.Locale;
 
-/** Human-readable labels without changing SQL column names. */
+// More readable labels for better UI 
 public final class Display {
     private Display() {}
     public static String label(String column) {

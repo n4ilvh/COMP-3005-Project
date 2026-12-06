@@ -4,6 +4,11 @@ import java.time.LocalDateTime;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 
+/**
+ * @author Nailah Abel
+ * @version 2026-12-08
+ */
+
 public class MemberMenu {
     private final Scanner scanner;
     private final MemberService service = new MemberService();
