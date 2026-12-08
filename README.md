@@ -1,7 +1,7 @@
 # COMP 3005 – Gym Management System
 
 A gym management application built with Java, Maven, JDBC and PostgreSQL, hosted on Carleton University's OpenStack server.
-Demo video: 
+Demo video: https://www.youtube.com/watch?v=CyMP_LO1y-E
 
 ## Prerequisites
 
